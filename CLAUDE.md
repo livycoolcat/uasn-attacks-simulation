@@ -12,6 +12,17 @@ CSC 466 project: blackhole / grayhole / depth-spoofing / sinkhole attacks on dep
 
 `aqua-sim-ng/model/aqua-sim-attack-model.*` is upstream Aqua-Sim's unrelated DoS attack model; the project's attacks are implemented inside `AquaSimDBR`, not there.
 
+## Project documents
+
+Background (research question, setup, references, log book) lives in [`docs/`](docs/README.md):
+
+- [`docs/project-proposal.pdf`](docs/project-proposal.pdf): the project proposal. This is the initial draft and has some errors.
+- [`docs/midterm-update.pdf`](docs/midterm-update.pdf): the midterm update, which came next. It also has some errors.
+- [`docs/project-update-3.pdf`](docs/project-update-3.pdf): Update 3, the most recent document.
+- [`docs/website.md`](docs/website.md): a text snapshot (2026-12-02) of the project website, live at https://sites.google.com/view/csc466-uasn-blackhole/home, including the log book.
+
+When the documents disagree, trust Update 3 over the midterm update, and the midterm update over the proposal. When they disagree with the code, the code is what the simulation actually does.
+
 ## Build and run
 
 The module is built inside an ns-3.41 tree, not from this repo. `aqua-sim-ng/` is symlinked into `ns-3.41/src/aqua-sim-ng` (default location `~/ns3-workspace/ns-allinone-3.41/ns-3.41`; ns-3 is not installed in the cloud container). From the ns-3.41 folder:
