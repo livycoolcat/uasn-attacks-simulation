@@ -21,6 +21,8 @@ Background (research question, setup, references, log book) lives in [`docs/`](d
 - [`docs/project-update-3.pdf`](docs/project-update-3.pdf): Update 3, the most recent document.
 - [`docs/website.md`](docs/website.md): a text snapshot (2026-12-02) of the project website, live at https://sites.google.com/view/csc466-uasn-blackhole/home, including the log book.
 
+Olivia's reference papers are in [`docs/references/`](docs/references/), indexed with full citations in `docs/README.md`: Yan et al. 2008 (DBR; the file is the whole LNCS volume, DBR is PDF pages 92-106), Martin et al. 2017 (Aqua-Sim NG), Zuba et al. 2013 (depth spoofing), Das et al. 2024 (blackhole/grayhole), He et al. 2022 (RL trust update) and Sun et al. 2026 (sinkhole). Code comments and the README cite attacks by these author names.
+
 When the documents disagree, trust Update 3 over the midterm update, and the midterm update over the proposal. When they disagree with the code, the code is what the simulation actually does.
 
 ## Build and run
