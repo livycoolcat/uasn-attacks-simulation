@@ -56,6 +56,7 @@ cd ~/ns3-workspace/ns-allinone-3.41/ns-3.41
 | `--trace` | 0 | 1 = print one `TRACE` line per DBR decision (small tests only) |
 | `--equalBands` | 1 | the same number of relays in every depth band (34/33/33 for 100 relays), at random heights inside each band, so every band can supply the bad nodes and all bands have the same density; 0 = old uniform layout |
 | `--loss` | 0 | random packet loss: every copy of a packet that a node receives is lost with this probability (0 to 1); 0 = no loss (see below) |
+| `--maxHold` | 0.8 | longest DBR holding time in seconds: a node waits `maxHold x (1 - depth gain / range)` before it forwards; 0.8 = Aqua-Sim's value, 0.1333 = the DBR paper's choice at a 100 m range (see below) |
 | `--RngRun` | 1 | seed: same seed = same node layout in every run |
 
 ## Attack model
@@ -88,6 +89,25 @@ not depend on `--loss`. The CSV records the value in the `loss` column.
 With loss, the no-attack baseline can deliver less than 100%, so compare attack
 runs only with baselines that have the same loss: use a separate output file
 for each loss value (`run_experiments.py ... --loss 0.1 --out results/..._loss0.1.csv`).
+
+## DBR holding time (`--maxHold`)
+
+A DBR node that hears a packet from a deeper node waits before it forwards the
+packet, and cancels its copy if it hears a shallower node forward it first.
+Yan et al. (2008, eq. 4) set the wait to `f(d) = (2 tau / delta) (R - d)`: `d`
+is the node's depth gain over the previous hop, `R` the range, `tau = R / v0`
+the one-hop propagation delay (0.067 s for 100 m at 1500 m/s) and `delta` a
+tuning parameter. They tried `delta` = R/4, R/2 and R and chose R, a longest
+wait of `2 tau` = 0.133 s.
+
+Aqua-Sim's DBR uses `4 x 0.2 s x (1 - d/R)`: a longest wait of 0.8 s, six times
+the paper's choice. That is the paper's formula with `delta` = R/2 (twice the
+wait of `delta` = R) and a hard-coded one-hop delay of 0.2 s (three times
+0.067 s). `--maxHold` sets this longest wait. The default, 0.8, gives exactly the same
+results as before the option existed; `--maxHold=0.1333` is the paper's choice
+for a 100 m range. A longer wait gives a depth spoofer more time to cancel
+honest copies, so depth-spoofing results depend on this value: say which one
+was used. The CSV records it in the `maxHold` column.
 
 ## Experiments
 
@@ -198,11 +218,14 @@ fractionAsked, fraction, bad, dropProb, sent, delivered, pdr, avgDelay, tx,
 txCost, duplicates, attackerDrops, spoofTx, srcNeighbours, sinkNeighbours,
 reachable, badInRangeOfSink, legacyNewPacketTest, cancelledBySpoof,
 spoofHeardFirst, cancelledHonest, requeuedAfterSuppress, requeueBlocked,
-suppressedIsFinal, equalBands, spoofMargin, loss`
+suppressedIsFinal, equalBands, spoofMargin, loss, maxHold, badInRangeOfSource,
+honestPath`
 
 - `fraction` is the real fraction of bad nodes. It is lower than `fractionAsked` when a band has too few relays.
 - `reachable` is 1 if DBR could reach the sink with every node honest.
 - `badInRangeOfSink` is the number of bad nodes that are one hop from the sink.
 - `legacyNewPacketTest` is 1 if the run used the original buggy DBR test (see above).
 - `cancelledBySpoof` to `requeueBlocked` are the suppression counters explained in `tests/README.md`.
-- `suppressedIsFinal`, `equalBands`, `spoofMargin` and `loss` record the options of the same name.
+- `suppressedIsFinal`, `equalBands`, `spoofMargin`, `loss` and `maxHold` record the options of the same name.
+- `badInRangeOfSource` is the number of bad nodes that are one hop from the source.
+- `honestPath` is 1 if a path from the source up to the sink through honest relays only still exists (every hop in range and strictly shallower). When it is 0, no routing protocol could deliver through honest nodes in that layout.

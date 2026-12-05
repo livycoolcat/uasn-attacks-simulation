@@ -668,7 +668,7 @@ AquaSimDBR::AquaSimDBR() :
 	m_bInt(DBR_BEACON_INT), m_bDesync(DBR_BEACON_DESYNC), m_pktCnt(0),
 	m_attack(ATTACK_NONE), m_dropProb(1.0), m_spoofZ(-1),
 	m_attackDrops(0), m_spoofTx(0), m_legacyNewPacketTest(false), m_maxRange(DBR_MAX_RANGE), m_suppressedIsFinal(false),
-	m_lossProb(0.0)
+	m_lossProb(0.0), m_maxHold(4.0 * DBR_MAX_DELAY)
 {
 	m_nTab = new NeighbTable();
 
@@ -725,6 +725,13 @@ AquaSimDBR::GetTypeId()
       DoubleValue (0.0),
       MakeDoubleAccessor (&AquaSimDBR::m_lossProb),
       MakeDoubleChecker<double> (0.0, 1.0))
+    .AddAttribute ("MaxHoldTime",
+      "Longest DBR holding time (s). A node holds a packet for "
+      "MaxHoldTime * (1 - d/R), d = its depth gain over the previous hop. In "
+      "the DBR paper this is 2*tau*R/delta. Aqua-Sim's value is 4 * 0.2 s.",
+      DoubleValue (4.0 * DBR_MAX_DELAY),
+      MakeDoubleAccessor (&AquaSimDBR::m_maxHold),
+      MakeDoubleChecker<double> (0.0))
   ;
   return tid;
 }
@@ -1507,7 +1514,11 @@ AquaSimDBR::HandlePktForward(Ptr<Packet> p)
 		// A depth gain larger than the range (possible when the channel has no
 		// range limit) would give a negative delay, which ns-3 rejects.
 		if (delta < 0) delta = 0;
-		delay = DBR_MIN_BACKOFF + 4.0 * delta * DBR_MAX_DELAY;
+		// CSC 466: the longest holding time is an attribute (uasn-dbr --maxHold).
+		// Yan et al. (2008), eq. 4: f(d) = (2*tau/delta) * (R - d), which is
+		// MaxHoldTime * (1 - d/R) with MaxHoldTime = 2*tau*R/delta. The default,
+		// 4 * DBR_MAX_DELAY = 0.8 s, is Aqua-Sim's original 4.0 * delta * 0.2.
+		delay = DBR_MIN_BACKOFF + m_maxHold * delta;
 
 		// set time out for the packet
 

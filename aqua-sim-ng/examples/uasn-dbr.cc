@@ -38,6 +38,7 @@
  *   ./ns3 run "UasnDbr --attack=grayhole --dropProb=0.5 --placement=deep --fraction=0.2"
  *   ./ns3 run "UasnDbr --attack=depthspoof --placement=middle --badNodes=1"
  *   ./ns3 run "UasnDbr --attack=blackhole --fraction=0.1 --loss=0.1"  (10% random packet loss)
+ *   ./ns3 run "UasnDbr --attack=depthspoof --fraction=0.1 --maxHold=0.1333"  (DBR paper's hold time)
  *   ./ns3 run "UasnDbr --legacyNewPacketTest=1"  (original DBR bug, ~1/50 delivered)
  *   ./ns3 run "UasnDbr --csvHeader"              (print the CSV column names and exit)
  */
@@ -77,7 +78,7 @@ const char* CSV_HEADER =
   "sent,delivered,pdr,avgDelay,tx,txCost,duplicates,attackerDrops,spoofTx,"
   "srcNeighbours,sinkNeighbours,reachable,badInRangeOfSink,legacyNewPacketTest,"
   "cancelledBySpoof,spoofHeardFirst,cancelledHonest,requeuedAfterSuppress,requeueBlocked,"
-  "suppressedIsFinal,equalBands,spoofMargin,loss";
+  "suppressedIsFinal,equalBands,spoofMargin,loss,maxHold,badInRangeOfSource,honestPath";
 
 void
 SinkRx(Ptr<const Packet> p)
@@ -130,8 +131,10 @@ BandOf(double z, double depth, uint32_t bands)
 
 // Could a packet get from the source to the sink with every node honest?
 // A DBR hop needs the receiver in range and strictly shallower than the sender.
+// With `excluded` (the bad relays): is there still such a path of honest nodes?
 bool
-DbrReachable(const std::vector<Vector>& pos, uint32_t src, uint32_t dst, double range)
+DbrReachable(const std::vector<Vector>& pos, uint32_t src, uint32_t dst, double range,
+             const std::set<uint32_t>& excluded = {})
 {
   std::vector<bool> seen(pos.size(), false);
   std::queue<uint32_t> q;
@@ -147,7 +150,8 @@ DbrReachable(const std::vector<Vector>& pos, uint32_t src, uint32_t dst, double 
         }
       for (uint32_t v = 0; v < pos.size(); v++)
         {
-          if (!seen[v] && pos[v].z > pos[u].z && CalculateDistance(pos[u], pos[v]) <= range)
+          if (!seen[v] && !excluded.count(v) && pos[v].z > pos[u].z &&
+              CalculateDistance(pos[u], pos[v]) <= range)
             {
               seen[v] = true;
               q.push(v);
@@ -186,6 +190,9 @@ main(int argc, char* argv[])
   bool suppressedIsFinal = false;    // DBR variant: suppression is final (Zuba et al.)
   bool equalBands = true;            // same number of relays in every depth band (0 = old layout)
   double loss = 0.0;                 // random packet loss: chance that a received copy is lost
+  const double defaultMaxHold = 0.8; // Aqua-Sim's DBR: 4 x 0.2 s
+  double maxHold = defaultMaxHold;   // longest DBR holding time (s); Yan et al.'s choice
+                                     // (delta = R) is 2R/v0 = 0.1333 s for a 100 m range
   bool trace = false;
   bool csvHeader = false;
   bool verbose = true;
@@ -227,6 +234,9 @@ main(int argc, char* argv[])
   cmd.AddValue("loss",
                "Random packet loss: probability (0-1) that a copy a node receives is lost",
                loss);
+  cmd.AddValue("maxHold",
+               "Longest DBR holding time in s: hold = maxHold * (1 - depth gain / range)",
+               maxHold);
   cmd.AddValue("trace", "Print one TRACE line per DBR decision (small tests only)", trace);
   cmd.AddValue("csvHeader", "Print the CSV column names and exit", csvHeader);
   cmd.AddValue("verbose", "Print the human-readable summary", verbose);
@@ -250,6 +260,8 @@ main(int argc, char* argv[])
   Config::SetDefault("ns3::AquaSimDBR::SuppressedIsFinal", BooleanValue(suppressedIsFinal));
   NS_ABORT_MSG_IF(loss < 0 || loss > 1, "--loss must be between 0 and 1");
   Config::SetDefault("ns3::AquaSimDBR::LossProb", DoubleValue(loss));
+  NS_ABORT_MSG_IF(maxHold < 0, "--maxHold must not be negative");
+  Config::SetDefault("ns3::AquaSimDBR::MaxHoldTime", DoubleValue(maxHold));
 
   // Hand-built layouts for validation: one "x,y,z" relay per line.
   std::vector<Vector> filePos;
@@ -401,10 +413,15 @@ main(int argc, char* argv[])
       placement = "list";
     }
   uint32_t badNearSink = 0;
+  uint32_t badNearSource = 0;
   for (uint32_t i : bad)
     {
       badNearSink += (CalculateDistance(pos[i], pos[sinkIdx]) <= range);
+      badNearSource += (CalculateDistance(pos[i], pos[srcIdx]) <= range);
     }
+  // Is there still an upward path that uses honest relays only? If not, no
+  // routing protocol could deliver through honest nodes in this layout.
+  bool honestPath = DbrReachable(pos, srcIdx, sinkIdx, range, bad);
 
   // Aqua-Sim stack: range-limited channel, broadcast MAC, DBR routing
   AquaSimChannelHelper channel = AquaSimChannelHelper::Default();
@@ -514,6 +531,17 @@ main(int argc, char* argv[])
             std::cout << " spoofZ=" << spoofZ;
         }
       std::cout << "\n";
+      if (nBad > 0)
+        {
+          std::cout << "honestPath=" << (honestPath ? "yes" : "no") << " (a path of honest relays "
+                    << "from source to sink " << (honestPath ? "still exists" : "no longer exists")
+                    << "), " << badNearSource << " bad next to the source\n";
+        }
+      if (maxHold != defaultMaxHold)
+        {
+          std::cout << "maxHold=" << maxHold << " s (longest DBR holding time; default "
+                    << defaultMaxHold << ")\n";
+        }
       if (loss > 0)
         {
           std::cout << "loss=" << loss << " (each copy a node receives is lost with this "
@@ -553,7 +581,8 @@ main(int argc, char* argv[])
             << AquaSimDBR::s_cancelledBySpoof << "," << AquaSimDBR::s_spoofHeardFirst << ","
             << AquaSimDBR::s_cancelledHonest << "," << AquaSimDBR::s_requeuedAfterSuppress << ","
             << AquaSimDBR::s_requeueBlocked << "," << (suppressedIsFinal ? 1 : 0) << ","
-            << (equalBands ? 1 : 0) << "," << spoofMargin << "," << loss << "\n";
+            << (equalBands ? 1 : 0) << "," << spoofMargin << "," << loss << "," << maxHold << ","
+            << badNearSource << "," << (honestPath ? 1 : 0) << "\n";
 
   Simulator::Destroy();
   return 0;

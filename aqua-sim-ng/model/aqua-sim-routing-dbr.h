@@ -281,6 +281,7 @@ protected:
 
   double m_lossProb;                   // attribute LossProb (uasn-dbr --loss)
   Ptr<UniformRandomVariable> m_lossRand; // created on first use, only when LossProb > 0
+  double m_maxHold;                    // attribute MaxHoldTime (uasn-dbr --maxHold)
 
 public:
   // Measurement-only counters across all nodes (see HandlePktForward).

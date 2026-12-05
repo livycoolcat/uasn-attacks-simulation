@@ -113,3 +113,38 @@ Expected results (checked on ns-3.41, Dec 2026):
 With no loss, 1,400 runs (all four attacks, both `--suppressedIsFinal` values,
 old and new layouts) gave exactly the same CSV lines as before the option was
 added, apart from the new `loss` column.
+
+## `--maxHold` (DBR holding time) and the `honestPath` column
+
+`--maxHold` is the longest time a node holds a packet before forwarding it
+(see the main README). `honestPath` and `badInRangeOfSource` are CSV columns,
+also printed for every run that has bad nodes. Checks, with `$L` as above:
+
+```bash
+./ns3 run "UasnDbr --RngRun=1 --equalBands=0 --maxHold=0.8"      # 50/50, tx=1890
+./ns3 run "UasnDbr --RngRun=1 --equalBands=0 --maxHold=0.1333"   # 48/50, tx=3476
+./ns3 run "UasnDbr $L --maxHold=0.1333"                          # 0/50,  tx=150
+./ns3 run "UasnDbr $L --maxHold=0.1333 --packets=1 --trace=1"
+./ns3 run "UasnDbr $L --attack=blackhole --badList=2"            # honestPath=yes
+./ns3 run "UasnDbr $L --attack=blackhole --badList=2,3"          # honestPath=no
+```
+
+Expected results (checked on ns-3.41, Dec 2026):
+
+| Run | Delivered | What it shows |
+|---|---|---|
+| seed 1, old layout, `--maxHold=0.8` | 50/50 | `tx=1890`: the output is the same as without the flag |
+| seed 1, old layout, `--maxHold=0.1333` | 48/50 | `tx=3476`: with the DBR paper's shorter holding time fewer copies are cancelled, so far more are sent |
+| ladder, `--maxHold=0.1333` | 0/50 | `tx=150`: only the source, L1 and R1 send. The trace shows L1 and R1 holding the packet for 0.053 and 0.047 s and sending 3.7 ms apart (0.32 and 0.28 s, 37 ms apart, with the default), and no layer-2 node receives either copy |
+| ladder, silent L2 | 50/50 | `honestPath=yes`: R2 still gives an honest path |
+| ladder, silent L2+R2 | 0/50 | `honestPath=no`: the bad nodes cut every upward path |
+
+The ladder puts the two nodes of a layer only 5 m apart in depth, so at the
+paper's holding time they send almost together and the ladder fails with no
+attacker at all. Use the ladder tests with the default `--maxHold` only.
+
+With the default `--maxHold`, the same 1,400 runs as above gave exactly the
+same CSV lines as before the option was added, apart from the new columns.
+`--maxHold=0.1332` and `0.2668` gave exactly the same results, run for run, as
+the scratch patch used for the Update 3 review (2,600 runs each), and the
+`honestPath` and `badInRangeOfSource` columns match that patch's columns.

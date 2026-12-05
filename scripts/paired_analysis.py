@@ -93,6 +93,9 @@ def load(paths):
     baselines are in every file) are kept once; conflicting ones are an error."""
     seen = {}
     for path in paths:
+        if not os.path.isfile(path):
+            sys.exit(f"'{path}' is not a file. Give the CSV file(s) themselves "
+                     "(ls shows what is in a folder).")
         with open(path, newline="") as fh:
             reader = csv.DictReader(fh)
             missing = [c for c in INT_COLUMNS + FLOAT_COLUMNS + ["attack", "placement"]

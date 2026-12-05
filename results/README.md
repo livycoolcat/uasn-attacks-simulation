@@ -41,3 +41,45 @@ To reproduce, from `~/ns3-workspace/ns-allinone-3.41/ns-3.41`:
 100 relays, 100 m range. A pilot to check that the spoofing attack behaves
 sensibly, not final results. Each DBR variant has its own baseline rows (the
 `suppressedIsFinal` column), so filter on it before averaging.
+
+## Final runs (Dec 2026)
+
+One folder per setup under `results/final/`, each with its own baselines.
+Every run uses 100 seeds, 100 relays in 300 x 300 x 500 m, a 100 m range, equal
+bands and `--spoofMargin=10` (the defaults). The CSVs have the newest columns
+(`loss`, `maxHold`, `badInRangeOfSource`, `honestPath`), so they cannot be
+mixed with older files.
+
+| Folder | Setup | Bad-node fractions |
+|---|---|---|
+| `final/default/` | the defaults: `--suppressedIsFinal=0`, `--maxHold=0.8`, no loss | 2% steps up to 20%, plus 5% |
+| `final/suppressedIsFinal1/` | `--suppressedIsFinal=1`: a suppressed node stays quiet (Zuba et al.) | 5, 10, 20% |
+| `final/maxHold0.1333/` | `--maxHold=0.1333`: the DBR paper's holding time | 5, 10, 20% |
+| `final/loss0.1/` | `--loss 0.1`: 10% random packet loss | 5, 10, 20% |
+
+Commands, from the repo root in the VM (add `--jobs 4` if the VM has four cores):
+
+```bash
+# defaults, 2% steps
+python3 scripts/run_experiments.py --attacks blackhole --seeds 1-100 --fractions 0.02 0.04 0.05 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 --out results/final/default/blackhole.csv
+python3 scripts/run_experiments.py --attacks depthspoof --seeds 1-100 --fractions 0.02 0.04 0.05 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 --out results/final/default/depthspoof.csv
+
+# suppression is final
+python3 scripts/run_experiments.py --attacks blackhole --seeds 1-100 --extra=--suppressedIsFinal=1 --out results/final/suppressedIsFinal1/blackhole.csv
+python3 scripts/run_experiments.py --attacks depthspoof --seeds 1-100 --extra=--suppressedIsFinal=1 --out results/final/suppressedIsFinal1/depthspoof.csv
+
+# the DBR paper's holding time
+python3 scripts/run_experiments.py --attacks blackhole --seeds 1-100 --extra=--maxHold=0.1333 --out results/final/maxHold0.1333/blackhole.csv
+python3 scripts/run_experiments.py --attacks depthspoof --seeds 1-100 --extra=--maxHold=0.1333 --out results/final/maxHold0.1333/depthspoof.csv
+
+# 10% random packet loss
+python3 scripts/run_experiments.py --attacks blackhole --seeds 1-100 --loss 0.1 --out results/final/loss0.1/blackhole.csv
+python3 scripts/run_experiments.py --attacks depthspoof --seeds 1-100 --loss 0.1 --out results/final/loss0.1/depthspoof.csv
+
+# tables (written to a paired/ folder inside each setup folder) and figures
+python3 scripts/paired_analysis.py results/final/default/blackhole.csv results/final/default/depthspoof.csv --compare blackhole/shallow/0.1 blackhole/random/0.2
+python3 scripts/paired_analysis.py results/final/suppressedIsFinal1/blackhole.csv results/final/suppressedIsFinal1/depthspoof.csv
+python3 scripts/paired_analysis.py results/final/maxHold0.1333/blackhole.csv results/final/maxHold0.1333/depthspoof.csv
+python3 scripts/paired_analysis.py results/final/loss0.1/blackhole.csv results/final/loss0.1/depthspoof.csv
+python3 scripts/analyze.py results/final/default/blackhole.csv results/final/default/depthspoof.csv
+```

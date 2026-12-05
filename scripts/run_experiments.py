@@ -17,6 +17,8 @@ Typical use (inside the VM, from the project repo):
       --placements random shallow middle deep --fractions 0.05 0.1 0.2 \
       --seeds 1-100 --out results/final_depthspoof.csv
 
+  # (the exact commands of the final runs are in results/README.md)
+
   # extra UasnDbr flags: one per --extra, e.g. reproduce the old layouts
   python3 scripts/run_experiments.py ... --extra=--equalBands=0 --extra=--spoofMargin=-1
 
