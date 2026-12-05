@@ -55,6 +55,7 @@ cd ~/ns3-workspace/ns-allinone-3.41/ns-3.41
 | `--badList` | | relay indices to make bad, e.g. `2,3` (overrides `--placement`) |
 | `--trace` | 0 | 1 = print one `TRACE` line per DBR decision (small tests only) |
 | `--equalBands` | 1 | the same number of relays in every depth band (34/33/33 for 100 relays), at random heights inside each band, so every band can supply the bad nodes and all bands have the same density; 0 = old uniform layout |
+| `--loss` | 0 | random packet loss: every copy of a packet that a node receives is lost with this probability (0 to 1); 0 = no loss (see below) |
 | `--RngRun` | 1 | seed: same seed = same node layout in every run |
 
 ## Attack model
@@ -69,6 +70,24 @@ Bad nodes are picked only from relays, never the source or sink.
 For one seed, the node layout is identical across all attacks, placements and
 fractions, and bad-node sets nest (the 10% set contains the 5% set). Comparisons
 across settings therefore are not confounded by different layouts.
+
+## Random packet loss (`--loss`)
+
+`--loss=0.1` makes every copy of a packet that a node receives from the channel
+get lost with probability 0.1, independently of every other copy, before DBR
+looks at it. This happens at every node, including the sink, and at honest and
+bad nodes alike. A lost copy is never queued, cannot cancel a queued copy and
+is not seen by an attacker. It comes on top of the collisions the broadcast MAC
+already models. The default is 0 (no loss), which gives exactly the same
+results as before the option existed.
+
+Each node draws its losses from its own ns-3 random stream, so a run repeats
+exactly for a given `--RngRun`, and the node layout and the bad-node sets do
+not depend on `--loss`. The CSV records the value in the `loss` column.
+
+With loss, the no-attack baseline can deliver less than 100%, so compare attack
+runs only with baselines that have the same loss: use a separate output file
+for each loss value (`run_experiments.py ... --loss 0.1 --out results/..._loss0.1.csv`).
 
 ## Experiments
 
@@ -85,6 +104,7 @@ python3 scripts/run_experiments.py --attacks blackhole --placements random shall
 # 3. extensions
 python3 scripts/run_experiments.py --attacks grayhole --drop-probs 0.25 0.5 0.75 --seeds 1-20 --out results/grayhole.csv
 python3 scripts/run_experiments.py --attacks depthspoof sinkhole --seeds 1-20 --out results/spoof.csv
+python3 scripts/run_experiments.py --attacks blackhole --seeds 1-20 --loss 0.1 --out results/blackhole_loss0.1.csv   # 10% random packet loss
 
 # 4. averages and graphs
 python3 scripts/analyze.py results/blackhole.csv
@@ -153,9 +173,13 @@ fixes stay in place. Leave it off for all real experiments.
 `run, relays, range, width, length, depth, packets, attack, placement,
 fractionAsked, fraction, bad, dropProb, sent, delivered, pdr, avgDelay, tx,
 txCost, duplicates, attackerDrops, spoofTx, srcNeighbours, sinkNeighbours,
-reachable, badInRangeOfSink, legacyNewPacketTest`
+reachable, badInRangeOfSink, legacyNewPacketTest, cancelledBySpoof,
+spoofHeardFirst, cancelledHonest, requeuedAfterSuppress, requeueBlocked,
+suppressedIsFinal, equalBands, spoofMargin, loss`
 
 - `fraction` is the real fraction of bad nodes. It is lower than `fractionAsked` when a band has too few relays.
 - `reachable` is 1 if DBR could reach the sink with every node honest.
 - `badInRangeOfSink` is the number of bad nodes that are one hop from the sink.
 - `legacyNewPacketTest` is 1 if the run used the original buggy DBR test (see above).
+- `cancelledBySpoof` to `requeueBlocked` are the suppression counters explained in `tests/README.md`.
+- `suppressedIsFinal`, `equalBands`, `spoofMargin` and `loss` record the options of the same name.

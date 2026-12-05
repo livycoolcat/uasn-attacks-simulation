@@ -37,6 +37,7 @@
  *   ./ns3 run "UasnDbr --attack=blackhole --placement=shallow --fraction=0.1 --RngRun=1"
  *   ./ns3 run "UasnDbr --attack=grayhole --dropProb=0.5 --placement=deep --fraction=0.2"
  *   ./ns3 run "UasnDbr --attack=depthspoof --placement=middle --badNodes=1"
+ *   ./ns3 run "UasnDbr --attack=blackhole --fraction=0.1 --loss=0.1"  (10% random packet loss)
  *   ./ns3 run "UasnDbr --legacyNewPacketTest=1"  (original DBR bug, ~1/50 delivered)
  *   ./ns3 run "UasnDbr --csvHeader"              (print the CSV column names and exit)
  */
@@ -76,7 +77,7 @@ const char* CSV_HEADER =
   "sent,delivered,pdr,avgDelay,tx,txCost,duplicates,attackerDrops,spoofTx,"
   "srcNeighbours,sinkNeighbours,reachable,badInRangeOfSink,legacyNewPacketTest,"
   "cancelledBySpoof,spoofHeardFirst,cancelledHonest,requeuedAfterSuppress,requeueBlocked,"
-  "suppressedIsFinal,equalBands,spoofMargin";
+  "suppressedIsFinal,equalBands,spoofMargin,loss";
 
 void
 SinkRx(Ptr<const Packet> p)
@@ -184,6 +185,7 @@ main(int argc, char* argv[])
   bool legacyNewPacketTest = false;  // reproduce the original DBR bug (Fix 1)
   bool suppressedIsFinal = false;    // DBR variant: suppression is final (Zuba et al.)
   bool equalBands = true;            // same number of relays in every depth band (0 = old layout)
+  double loss = 0.0;                 // random packet loss: chance that a received copy is lost
   bool trace = false;
   bool csvHeader = false;
   bool verbose = true;
@@ -222,6 +224,9 @@ main(int argc, char* argv[])
   cmd.AddValue("equalBands",
                "Put the same number of relays in every depth band (random positions inside each band)",
                equalBands);
+  cmd.AddValue("loss",
+               "Random packet loss: probability (0-1) that a copy a node receives is lost",
+               loss);
   cmd.AddValue("trace", "Print one TRACE line per DBR decision (small tests only)", trace);
   cmd.AddValue("csvHeader", "Print the CSV column names and exit", csvHeader);
   cmd.AddValue("verbose", "Print the human-readable summary", verbose);
@@ -243,6 +248,8 @@ main(int argc, char* argv[])
   AquaSimDBR::s_trace = trace;
   Config::SetDefault("ns3::AquaSimDBR::MaxRange", DoubleValue(range));
   Config::SetDefault("ns3::AquaSimDBR::SuppressedIsFinal", BooleanValue(suppressedIsFinal));
+  NS_ABORT_MSG_IF(loss < 0 || loss > 1, "--loss must be between 0 and 1");
+  Config::SetDefault("ns3::AquaSimDBR::LossProb", DoubleValue(loss));
 
   // Hand-built layouts for validation: one "x,y,z" relay per line.
   std::vector<Vector> filePos;
@@ -507,6 +514,11 @@ main(int argc, char* argv[])
             std::cout << " spoofZ=" << spoofZ;
         }
       std::cout << "\n";
+      if (loss > 0)
+        {
+          std::cout << "loss=" << loss << " (each copy a node receives is lost with this "
+                       "probability)\n";
+        }
       if (legacyNewPacketTest)
         {
           std::cout << "NOTE: --legacyNewPacketTest=1, running Aqua-Sim's ORIGINAL buggy "
@@ -541,7 +553,7 @@ main(int argc, char* argv[])
             << AquaSimDBR::s_cancelledBySpoof << "," << AquaSimDBR::s_spoofHeardFirst << ","
             << AquaSimDBR::s_cancelledHonest << "," << AquaSimDBR::s_requeuedAfterSuppress << ","
             << AquaSimDBR::s_requeueBlocked << "," << (suppressedIsFinal ? 1 : 0) << ","
-            << (equalBands ? 1 : 0) << "," << spoofMargin << "\n";
+            << (equalBands ? 1 : 0) << "," << spoofMargin << "," << loss << "\n";
 
   Simulator::Destroy();
   return 0;

@@ -667,7 +667,8 @@ bool AquaSimDBR::s_trace = false;
 AquaSimDBR::AquaSimDBR() :
 	m_bInt(DBR_BEACON_INT), m_bDesync(DBR_BEACON_DESYNC), m_pktCnt(0),
 	m_attack(ATTACK_NONE), m_dropProb(1.0), m_spoofZ(-1),
-	m_attackDrops(0), m_spoofTx(0), m_legacyNewPacketTest(false), m_maxRange(DBR_MAX_RANGE), m_suppressedIsFinal(false)
+	m_attackDrops(0), m_spoofTx(0), m_legacyNewPacketTest(false), m_maxRange(DBR_MAX_RANGE), m_suppressedIsFinal(false),
+	m_lossProb(0.0)
 {
 	m_nTab = new NeighbTable();
 
@@ -718,6 +719,12 @@ AquaSimDBR::GetTypeId()
       BooleanValue (false),
       MakeBooleanAccessor (&AquaSimDBR::m_suppressedIsFinal),
       MakeBooleanChecker ())
+    .AddAttribute ("LossProb",
+      "Random packet loss: probability that a copy arriving from the channel "
+      "is lost before DBR sees it. 0 = no loss.",
+      DoubleValue (0.0),
+      MakeDoubleAccessor (&AquaSimDBR::m_lossProb),
+      MakeDoubleChecker<double> (0.0, 1.0))
   ;
   return tid;
 }
@@ -1082,6 +1089,25 @@ AquaSimDBR::Recv(Ptr<Packet> p, const Address &dest, uint16_t protocolNumber)
   p->PeekHeader(dbrh);
   p->AddHeader(ash);
   p->PeekPacketTag(ptag);
+
+  // CSC 466 random packet loss (uasn-dbr --loss): every copy that arrives
+  // from the channel is lost with probability LossProb before DBR looks at
+  // it, at every node including the sink. Each node has its own fixed random
+  // stream, created only when loss is on, so runs with no loss are unchanged
+  // and a run repeats exactly for a given --RngRun.
+  if (m_lossProb > 0 && ash.GetDirection() != AquaSimHeader::DOWN)
+    {
+      if (!m_lossRand)
+        {
+          m_lossRand = CreateObject<UniformRandomVariable>();
+          m_lossRand->SetStream(2000 + GetNetDevice()->GetNode()->GetId());
+        }
+      if (m_lossRand->GetValue() < m_lossProb)
+        {
+          DBR_TRACE("LOST", dbrh.GetPacketID(), "from=" << dbrh.GetPrevHop().GetAsInt());
+          return false;
+        }
+    }
 
 	//double x, y, z;
 

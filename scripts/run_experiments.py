@@ -20,6 +20,10 @@ Typical use (inside the VM, from the project repo):
   # extra UasnDbr flags: one per --extra, e.g. reproduce the old layouts
   python3 scripts/run_experiments.py ... --extra=--equalBands=0 --extra=--spoofMargin=-1
 
+  # random packet loss: every run, baselines included, gets the same loss.
+  # Use a separate --out file for each loss value.
+  python3 scripts/run_experiments.py ... --loss 0.1 --out results/final_blackhole_loss0.1.csv
+
   # extensions
   python3 scripts/run_experiments.py --attacks grayhole --drop-probs 0.25 0.5 0.75 ...
   python3 scripts/run_experiments.py --attacks depthspoof sinkhole --fractions 0.01 0.02 0.05 ...
@@ -123,6 +127,8 @@ def common_args(a, box=None, rng=None):
     ]
     if a.spoof_z is not None:
         out.append(f"--spoofZ={a.spoof_z}")
+    if a.loss is not None:
+        out.append(f"--loss={a.loss}")
     return out + list(a.extra or [])
 
 
@@ -275,6 +281,9 @@ def main():
     ap.add_argument("--drop-probs", nargs="+", type=float, default=[0.5], help="grayhole only")
     ap.add_argument("--spoof-z", type=float, default=None,
                     help="height spoofers claim (default depth + range)")
+    ap.add_argument("--loss", type=float, default=None,
+                    help="random packet loss probability, 0-1 (default: no loss); "
+                         "use a separate --out file for each value")
     # connectivity sweep
     ap.add_argument("--boxes", nargs="+", default=["300x300x500", "250x250x500", "200x200x500"])
     ap.add_argument("--ranges", nargs="+", type=float, default=[100, 120])

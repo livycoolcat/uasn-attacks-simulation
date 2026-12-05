@@ -2,7 +2,8 @@
 
 These check the attack code on a topology small enough to follow packet by
 packet. `--trace=1` prints one `TRACE` line per DBR decision (QUEUE, SEND,
-HEAR_SHALLOWER ... CANCELLED, SPOOF, BLACKHOLE_DROP). Node addresses in the
+HEAR_SHALLOWER ... CANCELLED, SPOOF, BLACKHOLE_DROP, and LOST with `--loss`).
+Node addresses in the
 trace are relay index + 1 (relay 0 in the file is node 1); the source and sink
 are the last two nodes.
 
@@ -79,3 +80,36 @@ suppressed node stays quiet. `--suppressedIsFinal=1` gives that behaviour.
 The default (0) is Aqua-Sim's original behaviour. The choice changes how strong
 depth spoofing is (see `results/pilot_depthspoof.csv`), so report which one
 you used, or both.
+
+## `--loss` (random packet loss)
+
+Every copy a node receives from the channel is lost with probability `--loss`
+before DBR sees it, at every node including the sink (see the main README).
+The value is recorded in the last CSV column, `loss`. Checks, with `$L` as
+above:
+
+```bash
+./ns3 run "UasnDbr $L --loss=0"                          # 50/50, tx=400
+./ns3 run "UasnDbr $L --loss=1"                          # 0/50,  tx=50
+./ns3 run "UasnDbr $L --loss=0.1"                        # 41/50, tx=384
+./ns3 run "UasnDbr $L --loss=0.3 --packets=1 --trace=1"  # LOST lines
+./ns3 run "UasnDbr --relays=1 --width=5000 --length=5000 --depth=90 --packets=2000 --loss=0.1"   # 1814/2000
+./ns3 run "UasnDbr --RngRun=1 --equalBands=0"            # 50/50, tx=1890 (as before the option existed)
+./ns3 run "UasnDbr --RngRun=1 --equalBands=0 --loss=0.1" # 46/50, tx=2039
+```
+
+Expected results (checked on ns-3.41, Dec 2026):
+
+| Run | Delivered | What it shows |
+|---|---|---|
+| ladder, `--loss=0` | 50/50 | the output is the same as without the flag |
+| ladder, `--loss=1` | 0/50 | `tx=50`: only the source transmits, every copy is lost |
+| ladder, `--loss=0.1` | 41/50 | the same every time for one `--RngRun` |
+| ladder, `--loss=0.3`, 1 packet, trace | 1/1 | two `LOST` lines (node 4 loses the copy from node 1, node 5 the copy from node 8); both nodes had already heard the packet from another node, so it is still delivered |
+| one hop, `--loss=0.1` | 1814/2000 | the only relay is out of range (`relaysInRangeOfSource=0`), so the sink hears the source directly and each packet has one chance: 90.7% delivered, expected 90% |
+| seed 1, old layout, no loss | 50/50 | `tx=1890`, identical to `results/fix1_after.txt` |
+| seed 1, old layout, `--loss=0.1` | 46/50 | `tx=2039` |
+
+With no loss, 1,400 runs (all four attacks, both `--suppressedIsFinal` values,
+old and new layouts) gave exactly the same CSV lines as before the option was
+added, apart from the new `loss` column.

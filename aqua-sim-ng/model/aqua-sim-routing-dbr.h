@@ -279,6 +279,9 @@ protected:
   bool m_suppressedIsFinal;            // attribute SuppressedIsFinal
   std::set<uint32_t> m_suppressed;     // packet IDs this node has been suppressed for
 
+  double m_lossProb;                   // attribute LossProb (uasn-dbr --loss)
+  Ptr<UniformRandomVariable> m_lossRand; // created on first use, only when LossProb > 0
+
 public:
   // Measurement-only counters across all nodes (see HandlePktForward).
   static std::set<AquaSimAddress> s_attackers;
