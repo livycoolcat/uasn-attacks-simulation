@@ -108,6 +108,10 @@ python3 scripts/run_experiments.py --attacks blackhole --seeds 1-20 --loss 0.1 -
 
 # 4. averages and graphs
 python3 scripts/analyze.py results/blackhole.csv
+
+# 5. paired comparison: every layout against its own no-attack run
+python3 scripts/paired_analysis.py results/blackhole.csv
+python3 scripts/paired_analysis.py results/blackhole.csv --compare blackhole/shallow/0.1 blackhole/random/0.2
 ```
 
 The run script skips runs already in the output CSV, so you can stop it with
@@ -118,6 +122,25 @@ simulations at once; use `--jobs 1` if the VM runs short of memory.
 (`reachable=0`) and writes `results/figures/summary.csv` plus one PNG per attack
 with delivery ratio, delay and transmission cost against the percentage of bad
 nodes, one line per placement, with 95% confidence intervals.
+
+`paired_analysis.py` compares each layout (seed) with itself instead of
+comparing averages, and writes three tables to a `paired/` folder next to the
+CSV:
+
+- `vs_baseline.csv`: for every attack, placement and fraction, the mean change
+  in delivery ratio from each layout's own baseline with a 95% bootstrap
+  interval, and how many layouts fail (deliver less than half the packets).
+- `placement_differences.csv`: every pair of placements at the same fraction,
+  and any `--compare A B` pair, as a paired difference with a 95% interval.
+- `failures.csv`: the failed layouts of every cell, split by whether a path of
+  honest relays still exists (`honestPath` column) and whether every relay next
+  to the sink or the source is bad.
+
+An interval that contains 0 means the two cases cannot be told apart with these
+layouts. The intervals are not adjusted for the number of comparisons. Give the
+script the CSVs of one setup at a time (it stops if the files mix different
+values of `loss`, `suppressedIsFinal` and so on); `settings.txt` in the output
+folder records the inputs and settings.
 
 ## Other DBR fixes (Nov 20)
 
