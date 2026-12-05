@@ -82,4 +82,11 @@ python3 scripts/paired_analysis.py results/final/suppressedIsFinal1/blackhole.cs
 python3 scripts/paired_analysis.py results/final/maxHold0.1333/blackhole.csv results/final/maxHold0.1333/depthspoof.csv
 python3 scripts/paired_analysis.py results/final/loss0.1/blackhole.csv results/final/loss0.1/depthspoof.csv
 python3 scripts/analyze.py results/final/default/blackhole.csv results/final/default/depthspoof.csv
+python3 scripts/analyze.py results/final/suppressedIsFinal1/blackhole.csv results/final/suppressedIsFinal1/depthspoof.csv
+python3 scripts/analyze.py results/final/maxHold0.1333/blackhole.csv results/final/maxHold0.1333/depthspoof.csv
+python3 scripts/analyze.py results/final/loss0.1/blackhole.csv results/final/loss0.1/depthspoof.csv
 ```
+
+Each setup folder has a `figures/` folder (`blackhole.png`, `depthspoof.png`,
+`summary.csv`) written by `analyze.py`, and a `paired/` folder written by
+`paired_analysis.py`.
