@@ -1,0 +1,7 @@
+paired_analysis.py
+inputs: ['/home/livycoolcat/ns3-workspace/uasn-attacks-simulation/results/final/suppressedIsFinal1/blackhole.csv', '/home/livycoolcat/ns3-workspace/uasn-attacks-simulation/results/final/suppressedIsFinal1/depthspoof.csv']
+setup: {'relays': '100', 'range': '100', 'width': '300', 'length': '300', 'depth': '500', 'packets': '50', 'legacyNewPacketTest': '0', 'suppressedIsFinal': '1', 'equalBands': '1', 'spoofMargin': '10', 'loss': '0', 'maxHold': '0.8'}
+layouts used: 98; left out as disconnected: [30, 37]
+FAIL_BELOW=0.5 CONFIDENCE=0.95 BOOTSTRAP_RESAMPLES=10000 BOOTSTRAP_SEED=12345
+extra comparisons: []
+python 3.10.12
