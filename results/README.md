@@ -90,3 +90,21 @@ python3 scripts/analyze.py results/final/loss0.1/blackhole.csv results/final/los
 Each setup folder has a `figures/` folder (`blackhole.png`, `depthspoof.png`,
 `summary.csv`) written by `analyze.py`, and a `paired/` folder written by
 `paired_analysis.py`.
+
+## Paper figures and tables
+
+`figures-paper/` holds the figures and tables for the paper, made from the four
+setups above by
+
+```bash
+python3 scripts/paper_figures.py
+```
+
+Figures are `figNN_*.pdf` (vector) and `.png` (300 dpi); tables are
+`tabNN_*.tex` (LaTeX with `booktabs`), `.csv`, and `.pdf` / `.png` pictures.
+[`figures-paper/README.md`](figures-paper/README.md) shows every output with a
+suggested caption, and `figures-paper/settings.txt` records the inputs,
+settings and software versions. Several outputs show the same result in
+different ways (for example `fig01`, `fig01b` and `fig01c`), so the paper only
+needs some of them. Run `paired_analysis.py` for every setup first: the script
+reads the `paired/` tables and stops if they do not match the run CSVs.

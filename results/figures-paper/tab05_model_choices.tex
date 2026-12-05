@@ -1,0 +1,22 @@
+% Made by scripts/paper_figures.py. Needs \usepackage{booktabs}.
+\begin{table*}[t]
+\centering
+\caption{Mean delivery ratio in the four setups.}
+\label{tab:model-choices}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}
+\toprule
+ &  & \multicolumn{4}{c}{Depth spoofing, 10\%} & \multicolumn{4}{c}{Depth spoofing, 20\%} & \multicolumn{4}{c}{Silent blackhole, 20\%} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-10} \cmidrule(lr){11-14}
+Setup & No attack & Random & Shallow & Middle & Deep & Random & Shallow & Middle & Deep & Random & Shallow & Middle & Deep \\
+\midrule
+Default & 0.964 & 0.656 & 0.842 & 0.673 & 0.440 & 0.383 & 0.850 & 0.291 & 0.201 & 0.770 & 0.479 & 0.630 & 0.575 \\
+Suppression is final & 0.923 & 0.321 & 0.638 & 0.304 & 0.270 & 0.064 & 0.713 & 0.026 & 0.041 & 0.739 & 0.461 & 0.587 & 0.555 \\
+Paper's hold time & 0.894 & 0.820 & 0.871 & 0.753 & 0.689 & 0.644 & 0.826 & 0.309 & 0.258 & 0.697 & 0.409 & 0.570 & 0.471 \\
+10\% packet loss & 0.926 & 0.632 & 0.791 & 0.612 & 0.436 & 0.383 & 0.776 & 0.246 & 0.153 & 0.707 & 0.393 & 0.529 & 0.489 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.95\linewidth}{\footnotesize Means over 98 connected layouts. Each setup changes one setting of the default setup and is compared with its own no-attack runs.}
+\end{table*}

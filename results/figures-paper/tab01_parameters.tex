@@ -1,0 +1,32 @@
+% Made by scripts/paper_figures.py. Needs \usepackage{booktabs}.
+\begin{table*}[t]
+\centering
+\caption{Simulation parameters.}
+\label{tab:parameters}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameter & Value \\
+\midrule
+Relay nodes & 100, split evenly between the depth bands \\
+Region & 300 $\times$ 300 $\times$ 500 m \\
+Acoustic range & 100 m \\
+Packets per run & 50 \\
+Random layouts & 100 (98 connected; 2 left out) \\
+Attacks & silent blackhole, depth spoofing \\
+Placement of bad nodes & random, shallow, middle, deep \\
+Bad nodes (\% of relays) & 2, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20 \\
+Position claimed by a spoofer & 10 m above the shallowest relay in its range \\
+Longest holding time & 0.8 s \\
+Suppressed node may forward a later copy & yes \\
+Random packet loss & none \\
+Failed layout & fewer than 50\% of the packets delivered \\
+Variant: suppression is final & suppressedIsFinal = 1; bad nodes 5, 10, 20\% \\
+Variant: paper's hold time & maxHold = 0.1333; bad nodes 5, 10, 20\% \\
+Variant: 10\% packet loss & loss = 0.1; bad nodes 5, 10, 20\% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.95\linewidth}{\footnotesize The first rows describe the default setup. Each variant changes one setting and has its own no-attack runs.}
+\end{table*}

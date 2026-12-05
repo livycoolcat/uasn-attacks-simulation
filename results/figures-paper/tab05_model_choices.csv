@@ -1,0 +1,6 @@
+,,"Depth spoofing, 10%","Depth spoofing, 10%","Depth spoofing, 10%","Depth spoofing, 10%","Depth spoofing, 20%","Depth spoofing, 20%","Depth spoofing, 20%","Depth spoofing, 20%","Silent blackhole, 20%","Silent blackhole, 20%","Silent blackhole, 20%","Silent blackhole, 20%"
+Setup,No attack,Random,Shallow,Middle,Deep,Random,Shallow,Middle,Deep,Random,Shallow,Middle,Deep
+Default,0.964,0.656,0.842,0.673,0.440,0.383,0.850,0.291,0.201,0.770,0.479,0.630,0.575
+Suppression is final,0.923,0.321,0.638,0.304,0.270,0.064,0.713,0.026,0.041,0.739,0.461,0.587,0.555
+Paper's hold time,0.894,0.820,0.871,0.753,0.689,0.644,0.826,0.309,0.258,0.697,0.409,0.570,0.471
+10% packet loss,0.926,0.632,0.791,0.612,0.436,0.383,0.776,0.246,0.153,0.707,0.393,0.529,0.489

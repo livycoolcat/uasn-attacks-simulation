@@ -1,0 +1,12 @@
+,Failed layouts,Failed layouts,Failed layouts,Failed layouts,Failed layouts,All layouts,All layouts
+Placement,Failed,No honest path,Honest path,All sink nbrs bad,All source nbrs bad,Cut layouts,"Cut, delivers"
+"Silent blackhole, 20% bad nodes"
+Random,22,8,14,2,2,8,0
+Shallow,51,47,4,17,0,47,0
+Middle,36,24,12,0,0,24,0
+Deep,42,38,4,0,12,38,0
+"Depth spoofing, 20% bad nodes"
+Random,59,7,52,2,2,8,1
+Shallow,15,12,3,3,0,47,35
+Middle,70,24,46,0,0,24,0
+Deep,77,38,39,0,12,38,0

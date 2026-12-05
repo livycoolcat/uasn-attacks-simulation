@@ -1,0 +1,29 @@
+% Made by scripts/paper_figures.py. Needs \usepackage{booktabs}.
+\begin{table*}[t]
+\centering
+\caption{Why layouts fail at 20\% bad relays.}
+\label{tab:failure-causes}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Failed layouts} & \multicolumn{2}{c}{All layouts} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-8}
+Placement & Failed & No honest path & Honest path & All sink nbrs bad & All source nbrs bad & Cut layouts & Cut, delivers \\
+\midrule
+\multicolumn{8}{l}{\textit{Silent blackhole, 20\% bad nodes}} \\
+Random & 22 & 8 & 14 & 2 & 2 & 8 & 0 \\
+Shallow & 51 & 47 & 4 & 17 & 0 & 47 & 0 \\
+Middle & 36 & 24 & 12 & 0 & 0 & 24 & 0 \\
+Deep & 42 & 38 & 4 & 0 & 12 & 38 & 0 \\
+\addlinespace
+\multicolumn{8}{l}{\textit{Depth spoofing, 20\% bad nodes}} \\
+Random & 59 & 7 & 52 & 2 & 2 & 8 & 1 \\
+Shallow & 15 & 12 & 3 & 3 & 0 & 47 & 35 \\
+Middle & 70 & 24 & 46 & 0 & 0 & 24 & 0 \\
+Deep & 77 & 38 & 39 & 0 & 12 & 38 & 0 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.95\linewidth}{\footnotesize Counts of the 98 connected layouts; 3 fail with no attack. Failed: fewer than half of the packets delivered. No honest path: the bad nodes leave no path of honest relays from source to sink. All sink (source) nbrs bad: every relay in range of the sink (source) is bad. Cut layouts: layouts with no honest path, failed or not; Cut, delivers: those that still deliver at least half of the packets.}
+\end{table*}

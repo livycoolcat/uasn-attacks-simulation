@@ -12,6 +12,7 @@ depth-based routing (DBR), malicious relays and depth-band placement.
 | `aqua-sim-ng/model/aqua-sim-routing-dbr.*` | DBR + `SetAttack()` |
 | `scripts/run_experiments.py` | Runs the attack x placement x fraction x seed grid, writes CSV |
 | `scripts/analyze.py` | Averages the CSV, writes `summary.csv` and graphs |
+| `scripts/paper_figures.py` | Paper-style figures and tables from the final runs in `results/final/` |
 | `results/` | Saved output for the report (see `results/README.md`) |
 
 ## Setup (once)
@@ -132,6 +133,11 @@ python3 scripts/analyze.py results/blackhole.csv
 # 5. paired comparison: every layout against its own no-attack run
 python3 scripts/paired_analysis.py results/blackhole.csv
 python3 scripts/paired_analysis.py results/blackhole.csv --compare blackhole/shallow/0.1 blackhole/random/0.2
+
+# 6. figures and tables for the paper, from the final runs in results/final/
+python3 scripts/paper_figures.py
+python3 scripts/paper_figures.py --list               # what it can make
+python3 scripts/paper_figures.py --only fig01 tab02   # only some of them
 ```
 
 The run script skips runs already in the output CSV, so you can stop it with
@@ -161,6 +167,17 @@ layouts. The intervals are not adjusted for the number of comparisons. Give the
 script the CSVs of one setup at a time (it stops if the files mix different
 values of `loss`, `suppressedIsFinal` and so on); `settings.txt` in the output
 folder records the inputs and settings.
+
+`paper_figures.py` draws the final runs for the paper and writes to
+`results/figures-paper/`: every figure as a vector PDF and a 300 dpi PNG, and
+every table as LaTeX (`booktabs`), CSV and a picture. It takes the changes,
+differences, intervals and failure counts from the `paired/` tables, so run
+`paired_analysis.py` for every setup first; it stops if those tables do not
+match the run CSVs. Colours are colour-blind safe and each placement keeps its
+colour and marker in every figure. `--font serif` switches to Times-like
+lettering. `results/figures-paper/README.md` shows every output with a
+suggested caption. Needs matplotlib (`python3 -m pip install matplotlib` on a
+Mac, `sudo apt install python3-matplotlib` on Ubuntu).
 
 ## Other DBR fixes (Nov 20)
 

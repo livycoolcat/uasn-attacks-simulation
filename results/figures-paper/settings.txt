@@ -1,0 +1,17 @@
+paper_figures.py
+made: fig01 fig01b fig01c fig02 fig03 fig04 fig05 fig06 fig07 fig08 fig09 tab01 tab02 tab03 tab04 tab05 tab06
+setup default: {'relays': '100', 'range': '100', 'width': '300', 'length': '300', 'depth': '500', 'packets': '50', 'legacyNewPacketTest': '0', 'suppressedIsFinal': '0', 'equalBands': '1', 'spoofMargin': '10', 'loss': '0', 'maxHold': '0.8'}
+  inputs: ['results/final/default/blackhole.csv', 'results/final/default/depthspoof.csv'] and paired/*.csv
+  layouts used: 98; left out as disconnected: [30, 37]
+setup suppressedIsFinal1: {'relays': '100', 'range': '100', 'width': '300', 'length': '300', 'depth': '500', 'packets': '50', 'legacyNewPacketTest': '0', 'suppressedIsFinal': '1', 'equalBands': '1', 'spoofMargin': '10', 'loss': '0', 'maxHold': '0.8'}
+  inputs: ['results/final/suppressedIsFinal1/blackhole.csv', 'results/final/suppressedIsFinal1/depthspoof.csv'] and paired/*.csv
+  layouts used: 98; left out as disconnected: [30, 37]
+setup maxHold0.1333: {'relays': '100', 'range': '100', 'width': '300', 'length': '300', 'depth': '500', 'packets': '50', 'legacyNewPacketTest': '0', 'suppressedIsFinal': '0', 'equalBands': '1', 'spoofMargin': '10', 'loss': '0', 'maxHold': '0.1333'}
+  inputs: ['results/final/maxHold0.1333/blackhole.csv', 'results/final/maxHold0.1333/depthspoof.csv'] and paired/*.csv
+  layouts used: 98; left out as disconnected: [30, 37]
+setup loss0.1: {'relays': '100', 'range': '100', 'width': '300', 'length': '300', 'depth': '500', 'packets': '50', 'legacyNewPacketTest': '0', 'suppressedIsFinal': '0', 'equalBands': '1', 'spoofMargin': '10', 'loss': '0.1', 'maxHold': '0.8'}
+  inputs: ['results/final/loss0.1/blackhole.csv', 'results/final/loss0.1/depthspoof.csv'] and paired/*.csv
+  layouts used: 98; left out as disconnected: [30, 37]
+FAIL_BELOW=0.5 CONFIDENCE=0.95 BOOTSTRAP_RESAMPLES=10000 BOOTSTRAP_SEED=12345
+font: Liberation Sans (sans)
+python 3.10.12, matplotlib 3.10.9

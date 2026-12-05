@@ -1,0 +1,43 @@
+% Made by scripts/paper_figures.py. Needs \usepackage{booktabs}.
+\begin{table*}[t]
+\centering
+\caption{Placements compared on the same layouts (A minus B).}
+\label{tab:placement-differences}
+\small
+\begin{tabular}{@{}llrrrccr@{}}
+\toprule
+Bad nodes & A $-$ B & Delivery A & Delivery B & Difference & 95\% CI & Failed A / B & p \\
+\midrule
+\multicolumn{8}{l}{\textit{Silent blackhole}} \\
+10\% & Random $-$ shallow & 0.910 & 0.768 & +0.142 & {[}+0.063, +0.227] & 9 / 22 & 0.004 \\
+ & Random $-$ middle & 0.910 & 0.900 & +0.010 & {[}$-$0.059, +0.079] & 9 / 10 & 1.000 \\
+ & Random $-$ deep & 0.910 & 0.873 & +0.038 & {[}$-$0.045, +0.120] & 9 / 13 & 0.481 \\
+ & Shallow $-$ middle & 0.768 & 0.900 & $-$0.132 & {[}$-$0.226, $-$0.041] & 22 / 10 & 0.023 \\
+ & Shallow $-$ deep & 0.768 & 0.873 & $-$0.105 & {[}$-$0.197, $-$0.014] & 22 / 13 & 0.093 \\
+ & Middle $-$ deep & 0.900 & 0.873 & +0.027 & {[}$-$0.049, +0.107] & 10 / 13 & 0.607 \\
+20\% & Random $-$ shallow & 0.770 & 0.479 & +0.291 & {[}+0.161, +0.418] & 22 / 51 & $<$0.001 \\
+ & Random $-$ middle & 0.770 & 0.630 & +0.140 & {[}+0.023, +0.254] & 22 / 36 & 0.029 \\
+ & Random $-$ deep & 0.770 & 0.575 & +0.195 & {[}+0.084, +0.309] & 22 / 42 & 0.002 \\
+ & Shallow $-$ middle & 0.479 & 0.630 & $-$0.152 & {[}$-$0.290, $-$0.015] & 51 / 36 & 0.044 \\
+ & Shallow $-$ deep & 0.479 & 0.575 & $-$0.096 & {[}$-$0.245, +0.049] & 51 / 42 & 0.272 \\
+ & Middle $-$ deep & 0.630 & 0.575 & +0.055 & {[}$-$0.072, +0.182] & 36 / 42 & 0.430 \\
+\addlinespace
+\multicolumn{8}{l}{\textit{Depth spoofing}} \\
+10\% & Random $-$ shallow & 0.656 & 0.842 & $-$0.186 & {[}$-$0.291, $-$0.082] & 34 / 15 & 0.001 \\
+ & Random $-$ middle & 0.656 & 0.673 & $-$0.017 & {[}$-$0.136, +0.098] & 34 / 30 & 0.636 \\
+ & Random $-$ deep & 0.656 & 0.440 & +0.216 & {[}+0.102, +0.328] & 34 / 55 & 0.002 \\
+ & Shallow $-$ middle & 0.842 & 0.673 & +0.169 & {[}+0.062, +0.273] & 15 / 30 & 0.017 \\
+ & Shallow $-$ deep & 0.842 & 0.440 & +0.402 & {[}+0.296, +0.508] & 15 / 55 & $<$0.001 \\
+ & Middle $-$ deep & 0.673 & 0.440 & +0.233 & {[}+0.111, +0.355] & 30 / 55 & $<$0.001 \\
+20\% & Random $-$ shallow & 0.383 & 0.850 & $-$0.467 & {[}$-$0.572, $-$0.361] & 59 / 15 & $<$0.001 \\
+ & Random $-$ middle & 0.383 & 0.291 & +0.093 & {[}$-$0.020, +0.205] & 59 / 70 & 0.108 \\
+ & Random $-$ deep & 0.383 & 0.201 & +0.183 & {[}+0.058, +0.306] & 59 / 77 & 0.013 \\
+ & Shallow $-$ middle & 0.850 & 0.291 & +0.560 & {[}+0.470, +0.650] & 15 / 70 & $<$0.001 \\
+ & Shallow $-$ deep & 0.850 & 0.201 & +0.650 & {[}+0.553, +0.742] & 15 / 77 & $<$0.001 \\
+ & Middle $-$ deep & 0.291 & 0.201 & +0.090 & {[}$-$0.014, +0.198] & 70 / 77 & 0.296 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.95\linewidth}{\footnotesize Means over 98 connected layouts. 95\% CI: percentile bootstrap over layouts (10,000 resamples), not adjusted for the number of comparisons. A negative difference means that placement A delivers less, so it does more damage. p: exact McNemar test on failed / not failed.}
+\end{table*}
