@@ -26,7 +26,7 @@ should be hidden by DBR and a depth spoofer should not.
 Run from the ns-3.41 folder:
 
 ```bash
-L="--positions=$HOME/ns3-workspace/uasn-blackhole-attacks-simulation/tests/ladder.csv --width=200 --length=200 --depth=300 --range=100"
+L="--positions=$HOME/ns3-workspace/uasn-attacks-simulation/tests/ladder.csv --width=200 --length=200 --depth=300 --range=100"
 ./ns3 run "UasnDbr $L"                                          # 50/50
 ./ns3 run "UasnDbr $L --attack=blackhole  --badList=2"          # silent at L2: 50/50 (hidden)
 ./ns3 run "UasnDbr $L --attack=blackhole  --badList=2,3"        # silent at L2+R2 (a cut): 0/50

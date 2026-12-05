@@ -69,7 +69,7 @@ The DBR bug-fix regression check: `UasnDbr --RngRun=1` should deliver 50/50, and
 
 ## Docs to keep in sync
 
-User-facing behaviour is documented in `README.md` (options table, attack model, CSV columns), `tests/README.md` (validation runs, counters) and `results/README.md` (what each saved file is). Update them with any change to options, defaults, CSV columns or expected test results. The README's setup section clones an older repo name (`uasn-blackhole-attacks-simulation`); this repository is `livycoolcat/uasn-attacks-simulation`.
+User-facing behaviour is documented in `README.md` (options table, attack model, CSV columns), `tests/README.md` (validation runs, counters) and `results/README.md` (what each saved file is). Update them with any change to options, defaults, CSV columns or expected test results. This repository is `livycoolcat/uasn-attacks-simulation` (it was once called `uasn-blackhole-attacks-simulation`).
 
 
 Commits

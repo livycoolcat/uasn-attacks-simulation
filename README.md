@@ -18,8 +18,8 @@ depth-based routing (DBR), malicious relays and depth-band placement.
 
 ```bash
 cd ~/ns3-workspace
-git clone https://github.com/oliwhitla/uasn-blackhole-attacks-simulation.git
-ln -s ~/ns3-workspace/uasn-blackhole-attacks-simulation/aqua-sim-ng \
+git clone https://github.com/livycoolcat/uasn-attacks-simulation.git
+ln -s ~/ns3-workspace/uasn-attacks-simulation/aqua-sim-ng \
       ~/ns3-workspace/ns-allinone-3.41/ns-3.41/src/aqua-sim-ng
 cd ~/ns3-workspace/ns-allinone-3.41/ns-3.41
 ./ns3 configure --build-profile=debug --enable-examples --enable-tests --disable-python --disable-werror
@@ -112,7 +112,7 @@ was used. The CSV records it in the `maxHold` column.
 ## Experiments
 
 ```bash
-cd ~/ns3-workspace/uasn-blackhole-attacks-simulation
+cd ~/ns3-workspace/uasn-attacks-simulation
 
 # 1. pick a box size / range that is connected on every seed
 python3 scripts/run_experiments.py connectivity --boxes 300x300x500 250x250x500 --ranges 100 120 --seeds 1-20
